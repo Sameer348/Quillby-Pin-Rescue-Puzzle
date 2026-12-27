@@ -7,8 +7,26 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:quillby/game/levels.dart';
 import 'package:quillby/game/painter.dart';
 import 'package:quillby/game/sim.dart';
+import 'package:quillby/home/home_screen.dart';
 
 void main() {
+  testWidgets('home', (tester) async {
+    await tester.runAsync(() async {
+      final rec = ui.PictureRecorder();
+      final canvas = Canvas(rec);
+      for (final (i, done) in const [0, 3, 6].indexed) {
+        canvas.save();
+        canvas.translate(i * 400, 0);
+        canvas.clipRect(const Rect.fromLTWH(0, 0, 390, 844));
+        TreePainter(done, const AlwaysStoppedAnimation(1)).paint(canvas, const Size(390, 844));
+        canvas.restore();
+      }
+      final img = await rec.endRecording().toImage(1190, 844);
+      final data = await img.toByteData(format: ui.ImageByteFormat.png);
+      Directory('build').createSync();
+      File('build/home.png').writeAsBytesSync(data!.buffer.asUint8List());
+    });
+  });
   testWidgets('shots', (tester) async {
     await tester.runAsync(() async {
       final rec = ui.PictureRecorder();

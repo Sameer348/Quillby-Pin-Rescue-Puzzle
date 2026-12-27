@@ -1,16 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
-import 'game/play_screen.dart';
+import 'home/home_screen.dart';
+import 'save.dart';
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
-  runApp(const QuillbyApp());
+  runApp(QuillbyApp(save: Save(await SharedPreferences.getInstance())));
 }
 
 class QuillbyApp extends StatelessWidget {
-  const QuillbyApp({super.key});
+  const QuillbyApp({super.key, required this.save});
+  final Save save;
 
   @override
   Widget build(BuildContext context) => MaterialApp(
@@ -22,6 +25,6 @@ class QuillbyApp extends StatelessWidget {
         style: FilledButton.styleFrom(minimumSize: const Size(160, 52), backgroundColor: const Color(0xFF3B7340), foregroundColor: Colors.white),
       ),
     ),
-    home: PlayScreen(index: 0, onWon: (_, _) {}),
+    home: HomeScreen(save: save),
   );
 }

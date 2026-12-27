@@ -21,6 +21,7 @@ const shots = <(String, String, int, List<int>, double)>[
   ('4_beetle', 'Outsmart the beetles', 8, [], 1),
   ('5_home', 'Rebuild a cozy tree home', 0, [], 1),
   ('6_think', '40 puzzles, no ads', 36, [], 1),
+  ('check_home', 'Not for the store', -1, [], 1),
 ];
 
 void main() {
@@ -39,7 +40,7 @@ void main() {
           ..physicalSize = size * ratio
           ..devicePixelRatio = ratio;
         addTearDown(tester.view.reset);
-        SharedPreferences.setMockInitialValues({'solved': 40, 'acorns': 0, 'repaired': 12});
+        SharedPreferences.setMockInitialValues(level < 0 ? {'solved': 8, 'acorns': 0, 'repaired': 4} : {'solved': 40, 'acorns': 0, 'repaired': 12});
         final save = Save(await SharedPreferences.getInstance());
         final key = GlobalKey();
         final head = size.height * .17;
@@ -75,7 +76,7 @@ void main() {
                     Expanded(
                       child: ClipRRect(
                         borderRadius: const BorderRadius.vertical(top: Radius.circular(26)),
-                        child: level == 0 ? HomeScreen(save: save) : PlayScreen(index: level - 1, onWon: (_) {}),
+                        child: level <= 0 ? HomeScreen(save: save) : PlayScreen(index: level - 1, onWon: (_) {}),
                       ),
                     ),
                   ],
@@ -100,7 +101,7 @@ void main() {
         await tester.runAsync(() async {
           final img = await (key.currentContext!.findRenderObject()! as RenderRepaintBoundary).toImage(pixelRatio: ratio);
           final png = await img.toByteData(format: ui.ImageByteFormat.png);
-          File('store/screenshots/$device/$name.png')
+          File(level < 0 ? 'build/$device-$name.png' : 'store/screenshots/$device/$name.png')
             ..parent.createSync(recursive: true)
             ..writeAsBytesSync(png!.buffer.asUint8List());
         });

@@ -58,7 +58,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
               child: RepaintBoundary(
                 child: Semantics(
                   label: "Quillby's tree home, ${save.repaired} of ${repairs.length} repairs done",
-                  child: CustomPaint(painter: TreePainter(save.repaired, _clock)),
+                  child: CustomPaint(painter: TreePainter(save.repaired, _clock, foot: (next == null ? 190 : 240) + MediaQuery.paddingOf(context).bottom)),
                 ),
               ),
             ),
@@ -100,7 +100,12 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                           if (next != null) ...[
                             const SizedBox(height: 10),
                             OutlinedButton(
-                              style: OutlinedButton.styleFrom(foregroundColor: _ink, minimumSize: const Size(220, 48)),
+                              style: OutlinedButton.styleFrom(
+                                foregroundColor: _ink,
+                                disabledForegroundColor: const Color(0xFF7A5540),
+                                side: BorderSide(color: save.canRepair ? _ink : const Color(0x557A5540), width: 1.5),
+                                minimumSize: const Size(220, 48),
+                              ),
                               onPressed: save.canRepair
                                   ? () {
                                       save.repair();

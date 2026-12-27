@@ -14,7 +14,7 @@ void main() {
     await tester.runAsync(() async {
       final rec = ui.PictureRecorder();
       final canvas = Canvas(rec);
-      for (final (i, done) in const [0, 3, 6].indexed) {
+      for (final (i, done) in const [0, 6, 12].indexed) {
         canvas.save();
         canvas.translate(i * 400, 0);
         canvas.clipRect(const Rect.fromLTWH(0, 0, 390, 844));
@@ -32,7 +32,7 @@ void main() {
       final rec = ui.PictureRecorder();
       final canvas = Canvas(rec);
       for (final (i, level) in levels.indexed) {
-        for (var row = 0; row < 2; row++) {
+        for (var row = 0; row < 1; row++) {
           final sim = Sim(level);
           void wait(double s) {
             for (var k = 0; k < s / Sim.dt; k++) {
@@ -50,13 +50,13 @@ void main() {
             wait(.7);
           }
           canvas.save();
-          canvas.translate(i * 410, row * 530);
-          canvas.clipRect(const Rect.fromLTWH(0, 0, 400, 520));
-          BoardPainter(sim, () => 1).paint(canvas, const Size(400, 520));
+          canvas.translate(i % 10 * 205, i ~/ 10 * 268);
+          canvas.clipRect(const Rect.fromLTWH(0, 0, 200, 260));
+          BoardPainter(sim, () => 1).paint(canvas, const Size(200, 260));
           canvas.restore();
         }
       }
-      final img = await rec.endRecording().toImage(levels.length * 410, 1060);
+      final img = await rec.endRecording().toImage(2050, 1072);
       final data = await img.toByteData(format: ui.ImageByteFormat.png);
       Directory('build').createSync();
       File('build/boards.png').writeAsBytesSync(data!.buffer.asUint8List());

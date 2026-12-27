@@ -10,7 +10,7 @@ class PlayScreen extends StatefulWidget {
   const PlayScreen({super.key, required this.index, required this.onWon, this.sound});
   final Sound? sound;
   final int index;
-  final void Function(int index, int acorns) onWon;
+  final void Function(int index) onWon;
 
   @override
   State<PlayScreen> createState() => _PlayScreenState();
@@ -57,7 +57,7 @@ class _PlayScreenState extends State<PlayScreen> with SingleTickerProviderStateM
         _shown = _sim.collected;
         if (_sim.outcome != _outcome) {
           _outcome = _sim.outcome;
-          if (_outcome == Outcome.won) widget.onWon(_index, _shown);
+          if (_outcome == Outcome.won) widget.onWon(_index);
           widget.sound?.play(_outcome == Outcome.won ? 'win' : 'lose');
           widget.sound?.buzz(strong: true);
         }
@@ -167,7 +167,7 @@ class _PlayScreenState extends State<PlayScreen> with SingleTickerProviderStateM
   Widget _result(TextTheme text) {
     final won = _outcome == Outcome.won, more = _index + 1 < levels.length;
     final (title, body) = switch (_outcome) {
-      Outcome.won => ('Acorns saved!', 'Quillby carries $_shown acorns home.'),
+      Outcome.won => ('Acorns saved!', 'Quillby carries his share home.'),
       Outcome.burned => ('Too hot!', 'An ember reached Quillby. Cool it first.'),
       Outcome.caught => ('Beetle nip!', 'The beetle found an open path.'),
       _ => ('Not enough acorns', 'Too few are left. Try another order.'),

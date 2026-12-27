@@ -166,6 +166,8 @@ class Sim {
       if (d < gap && d > 1e-9) {
         if (b != hero) b.x += nx / d * (gap - d);
         b.y += ny / d * (gap - d);
+        // He lands without a bounce; two slopes pushing in turn would make him hover.
+        if (b == hero) b.py = b.y;
       }
     }
   }

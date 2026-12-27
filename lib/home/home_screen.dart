@@ -240,6 +240,39 @@ class TreePainter extends CustomPainter {
         c.drawCircle(o, 1.8, fill(0xFFFFE98A));
       }
     }
+    if (done > 6) {
+      c.drawOval(const Rect.fromLTWH(42, 132.5, 17, 4), fill(0xFFC65B3A));
+      c.drawOval(const Rect.fromLTWH(44.5, 133.2, 12, 2.6), fill(0xFFE8B64C));
+      c.drawOval(const Rect.fromLTWH(47.5, 133.8, 6, 1.4), fill(0xFF3F8C8C));
+    }
+    if (done > 7) {
+      c.drawRect(const Rect.fromLTWH(45, 106, 26, 1.4), fill(0xFFB9783F));
+      for (var i = 0; i < 9; i++) {
+        final h = 5.0 + i * 5 % 3;
+        c.drawRect(Rect.fromLTWH(46.5 + i * 2.6, 106 - h, 2.2, h), fill(const [0xFF3F8C8C, 0xFFC65B3A, 0xFF6A8F3F, 0xFFE8B64C][i % 4]));
+      }
+    }
+    if (done > 9) {
+      final swing = sin(t * 1.3) * 2;
+      c.drawLine(const Offset(90, 46), Offset(89 + swing, 132), line(0xFFD8B682, .7));
+      c.drawLine(const Offset(97, 46), Offset(96 + swing, 132), line(0xFFD8B682, .7));
+      c.drawRRect(RRect.fromRectAndRadius(Rect.fromLTWH(86 + swing, 131, 13, 2.2), const Radius.circular(1)), fill(0xFFB9783F));
+    }
+    if (done > 10) {
+      c.drawLine(const Offset(50, 41), const Offset(50, 24), line(0xFF4A2718, 1));
+      c.save();
+      c.translate(50, 27);
+      c.scale(cos(t * .7), 1);
+      c.drawPath(Path()..moveTo(-8, -1)..lineTo(5, -1)..lineTo(5, -3)..lineTo(10, 0)..lineTo(5, 3)..lineTo(5, 1)..lineTo(-8, 1)..close(), fill(0xFFE8B64C));
+      c.restore();
+    }
+    if (done > 11) {
+      c.drawPath(Path()..moveTo(27, 95)..quadraticBezierTo(50, 101, 73, 95), line(0xFFFFF0D2, .5));
+      for (var i = 0; i < 8; i++) {
+        final x = 30.0 + i * 5.7, y = 95 + 3 * (1 - pow((x - 50) / 23, 2));
+        c.drawPath(Path()..moveTo(x - 1.8, y)..lineTo(x + 1.8, y)..lineTo(x, y + 4)..close(), fill(const [0xFFC65B3A, 0xFFE8B64C, 0xFF3F8C8C][i % 3]));
+      }
+    }
     // Ground and door
     final ground = Path()..moveTo(-60, 200)..lineTo(-60, 152)..quadraticBezierTo(50, 142, 160, 154)..lineTo(160, 200)..close();
     c.drawPath(ground, Paint()..shader = const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF6A9A48), Color(0xFF274A30)]).createShader(const Rect.fromLTWH(-60, 142, 220, 58)));
@@ -250,6 +283,13 @@ class TreePainter extends CustomPainter {
       c.drawCircle(const Offset(75.6, 145.5), .9, fill(0xFFF2C75C));
     } else {
       c.drawCircle(const Offset(72, 145), 6.4, fill(0xFF1D1420));
+    }
+    if (done > 8) {
+      for (final (x, y, r, col) in const [(17.0, 152.0, 4.5, 0xFFC94B3C), (24.0, 156.0, 3.2, 0xFF9A6142), (10.0, 158.0, 3.6, 0xFF9A6142)]) {
+        c.drawRRect(RRect.fromRectAndRadius(Rect.fromLTWH(x - r * .3, y, r * .6, r * 1.1), const Radius.circular(1)), fill(0xFFFFF0D2));
+        c.drawArc(Rect.fromCircle(center: Offset(x, y + .6), radius: r), pi, pi, true, fill(col));
+        c.drawCircle(Offset(x - r * .35, y - r * .4), r * .16, fill(0xFFFFF0D2));
+      }
     }
     paintQuillby(c, const Offset(42, 149), 7, t, done == repairs.length ? Outcome.won : Outcome.playing);
   }

@@ -1,0 +1,26 @@
+# Tests and builds. No signing keys here: store files are signed on the developer's own computer.
+name: apk
+on:
+  push: {branches: [main]}
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: git clone -q --depth 1 -b 3.47.0 https://github.com/flutter/flutter ~/flutter && echo ~/flutter/bin >> $GITHUB_PATH
+      - run: flutter test
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: 17}
+      - run: git clone -q --depth 1 -b 3.47.0 https://github.com/flutter/flutter ~/flutter && echo ~/flutter/bin >> $GITHUB_PATH
+      - run: flutter build apk --release && flutter build appbundle --release
+      - uses: actions/upload-artifact@v4
+        with: {name: apk, path: build/app/outputs/flutter-apk/app-release.apk}
+      - uses: actions/upload-artifact@v4
+        with: {name: aab, path: build/app/outputs/bundle/release/app-release.aab}

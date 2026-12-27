@@ -16,7 +16,7 @@ Future<void> tapWorld(WidgetTester tester, double x, double y) async {
 void main() {
   testWidgets('tapping a ring wins level 1 and opens level 2', (tester) async {
     final wins = <int>[];
-    await tester.pumpWidget(MaterialApp(home: PlayScreen(index: 0, onWon: (i, _) => wins.add(i))));
+    await tester.pumpWidget(MaterialApp(home: PlayScreen(index: 0, onWon: wins.add)));
     await run(tester, 1);
     await tapWorld(tester, 81, 60);
     await run(tester, 5);
@@ -29,7 +29,7 @@ void main() {
   });
 
   testWidgets('a wrong pull loses and retry starts the same level clean', (tester) async {
-    await tester.pumpWidget(MaterialApp(home: PlayScreen(index: 1, onWon: (_, _) => fail('must not win'))));
+    await tester.pumpWidget(MaterialApp(home: PlayScreen(index: 1, onWon: (_) => fail('must not win'))));
     await run(tester, 1);
     await tapWorld(tester, 81, 86);
     await run(tester, 4);

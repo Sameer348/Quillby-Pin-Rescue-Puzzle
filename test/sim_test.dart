@@ -5,6 +5,20 @@ import 'package:quillby/game/sim.dart';
 import 'replay.dart';
 
 void main() {
+  test('Quillby stands on the floor in every level', () {
+    for (final (i, level) in levels.indexed) {
+      final sim = Sim(level);
+      for (var k = 0; k < 240; k++) {
+        sim.step();
+      }
+      final y = sim.hero.y;
+      for (var k = 0; k < 60; k++) {
+        sim.step();
+        expect((sim.hero.y - y).abs(), lessThan(.2), reason: 'level ${i + 1} hovers');
+      }
+      expect(y, greaterThan(108), reason: 'level ${i + 1} floats at $y');
+    }
+  });
   test('every pin ring is on the board and can be tapped', () {
     for (final (i, level) in levels.indexed) {
       for (final p in level.pins) {

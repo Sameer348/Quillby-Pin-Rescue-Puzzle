@@ -25,10 +25,12 @@ class Save extends ChangeNotifier {
   }
 
   /// Replays are free practice: a level pays out only the first time.
-  void win(int index, int found) {
+  static const reward = 15;
+
+  void win(int index) {
     if (index != solved) return;
     solved++;
-    acorns += found;
+    acorns += reward;
     _write();
   }
 

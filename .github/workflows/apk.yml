@@ -24,3 +24,32 @@ jobs:
         with: {name: apk, path: build/app/outputs/flutter-apk/app-release.apk}
       - uses: actions/upload-artifact@v4
         with: {name: aab, path: build/app/outputs/bundle/release/app-release.aab}
+  ios:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: git clone -q --depth 1 -b 3.47.0 https://github.com/flutter/flutter ~/flutter && echo ~/flutter/bin >> $GITHUB_PATH
+      - run: flutter build ios --simulator --debug -t tool/autoplay.dart
+      - name: Let the game play itself on an iPhone and an iPad
+        timeout-minutes: 20
+        run: |
+          id=com.quillby.pullpin.rescuepuzzle
+          mkdir shots
+          for kind in 'iPhone' 'iPad'; do
+            sim=$(xcrun simctl list devices available | grep "$kind" | head -1 | grep -oE '[0-9A-F-]{36}')
+            xcrun simctl boot $sim && xcrun simctl bootstatus $sim > /dev/null
+            xcrun simctl install $sim build/ios/iphonesimulator/Runner.app
+            xcrun simctl launch $sim $id
+            log=$(xcrun simctl get_app_container $sim $id data)/tmp/autoplay.txt
+            for n in $(seq 60); do
+              sleep 4
+              xcrun simctl io $sim screenshot --type=jpeg shots/$kind-$n.jpg > /dev/null 2>&1
+              grep -q 'AUTOPLAY done' "$log" && break
+            done
+            cp "$log" shots/$kind.txt; cat shots/$kind.txt
+            xcrun simctl shutdown $sim
+          done
+          grep -q 'AUTOPLAY done' shots/iPhone.txt && grep -q 'AUTOPLAY done' shots/iPad.txt && ! grep ERROR shots/*.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: ios-test, path: shots}

@@ -254,9 +254,9 @@ class TreePainter extends CustomPainter {
     }
     if (done > 9) {
       final swing = sin(t * 1.3) * 2;
-      c.drawLine(const Offset(90, 46), Offset(89 + swing, 132), line(0xFFD8B682, .7));
-      c.drawLine(const Offset(97, 46), Offset(96 + swing, 132), line(0xFFD8B682, .7));
-      c.drawRRect(RRect.fromRectAndRadius(Rect.fromLTWH(86 + swing, 131, 13, 2.2), const Radius.circular(1)), fill(0xFFB9783F));
+      c.drawLine(const Offset(84, 46), Offset(83 + swing, 132), line(0xFFD8B682, .7));
+      c.drawLine(const Offset(91, 46), Offset(90 + swing, 132), line(0xFFD8B682, .7));
+      c.drawRRect(RRect.fromRectAndRadius(Rect.fromLTWH(81 + swing, 131, 11, 2.2), const Radius.circular(1)), fill(0xFFB9783F));
     }
     if (done > 10) {
       c.drawLine(const Offset(50, 41), const Offset(50, 24), line(0xFF4A2718, 1));
@@ -267,10 +267,10 @@ class TreePainter extends CustomPainter {
       c.restore();
     }
     if (done > 11) {
-      c.drawPath(Path()..moveTo(27, 95)..quadraticBezierTo(50, 101, 73, 95), line(0xFFFFF0D2, .5));
+      c.drawPath(Path()..moveTo(27, 93)..quadraticBezierTo(50, 96, 73, 93), line(0xFFFFF0D2, .5));
       for (var i = 0; i < 8; i++) {
-        final x = 30.0 + i * 5.7, d = (x - 50) / 23, y = 95 + 3 * (1 - d * d);
-        c.drawPath(Path()..moveTo(x - 1.8, y)..lineTo(x + 1.8, y)..lineTo(x, y + 4)..close(), fill(const [0xFFC65B3A, 0xFFE8B64C, 0xFF3F8C8C][i % 3]));
+        final x = 30.0 + i * 5.7, d = (x - 50) / 23, y = 93 + 1.5 * (1 - d * d);
+        c.drawPath(Path()..moveTo(x - 1.8, y)..lineTo(x + 1.8, y)..lineTo(x, y + 3.2)..close(), fill(const [0xFFC65B3A, 0xFFE8B64C, 0xFF3F8C8C][i % 3]));
       }
     }
     // Ground and door

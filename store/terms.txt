@@ -1,0 +1,26 @@
+Terms of Use
+
+App: Quillby: Pin Rescue Puzzle
+Package name: com.quillby.pullpin.rescuepuzzle
+Effective date: 27 December 2026
+
+Using the game
+You may install and play Quillby: Pin Rescue Puzzle for personal, non-commercial fun on devices you own or control.
+
+Ownership
+The game, with its characters, art, music, levels and story, is original work and belongs to its maker. Please do not copy, resell or present it as your own.
+
+Free to play
+The whole game is free and shows no ads. Acorns are only part of the game. They cannot be bought, sold or exchanged for anything outside it.
+
+No warranty
+The game is provided as it is. We work to keep it running well but cannot promise it will always be free of faults, as far as the law allows.
+
+Saved progress
+Progress lives only on your device. We cannot restore it if the game is deleted or the device is lost.
+
+Changes
+These terms may be updated with a new version of the game. The date above shows the current version.
+
+Contact
+https://github.com/Sameer348/Quillby-Pin-Rescue-Puzzle/issues

@@ -4,7 +4,7 @@ import 'dart:io';
 
 import 'package:quillby/legal.dart';
 
-String esc(String s) => const HtmlEscape(HtmlEscapeMode.element).convert(s).replaceAllMapped(RegExp(r'https://\S+'), (m) => '<a href="${m[0]}">${m[0]}</a>');
+String esc(String s) => const HtmlEscape(HtmlEscapeMode.element).convert(s);
 
 String page(String title, String body) =>
     '''<!DOCTYPE html>
@@ -47,6 +47,6 @@ void main() {
 <h1>Pull the pins. Save the acorns.</h1>
 <p>A storm wrecked Quillby's hollow tree. Solve 40 falling-physics puzzles and rebuild his home, one repair at a time.</p>
 <p>No ads, no purchases, no data collection. Plays fully offline.</p>
-<p><a href="$supportUrl">Questions and support</a></p>'''),
+<p>Questions? Write to the developer email shown on the store page of the game.</p>'''),
   );
 }

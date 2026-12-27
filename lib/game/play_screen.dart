@@ -142,9 +142,7 @@ class _PlayScreenState extends State<PlayScreen> with SingleTickerProviderStateM
                               top: p.seg.y2 * scale - 24,
                               width: 48,
                               height: 48,
-                              child: IgnorePointer(
-                                child: Semantics(button: true, label: 'Pull pin ${i + 1}', onTap: () => _pull(i), child: const SizedBox.expand()),
-                              ),
+                              child: Semantics(button: true, label: 'Pull pin ${i + 1}', onTap: () => _pull(i), child: const SizedBox.expand()),
                             ),
                           if (_outcome != Outcome.playing) Positioned.fill(child: _result(text)),
                         ],

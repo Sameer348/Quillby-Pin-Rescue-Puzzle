@@ -51,4 +51,4 @@ Changes
 If this policy changes, the new version will be published with a new date.
 
 Contact
-For privacy questions, write to us at https://github.com/Sameer348/Quillby-Pin-Rescue-Puzzle/issues
+For privacy questions, write to the developer email shown on the store page of the game.

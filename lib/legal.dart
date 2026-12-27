@@ -2,8 +2,6 @@
 library;
 
 const appTitle = 'Quillby: Pin Rescue Puzzle', packageName = 'com.quillby.pullpin.rescuepuzzle', legalDate = '27 December 2026';
-const siteUrl = 'https://sameer348.github.io/Quillby-Pin-Rescue-Puzzle';
-const supportUrl = 'https://github.com/Sameer348/Quillby-Pin-Rescue-Puzzle/issues';
 
 const privacyPolicy = [
   ('In short', '$appTitle does not collect, send, share or sell any information about you. It works fully offline.'),
@@ -14,7 +12,7 @@ const privacyPolicy = [
   ('App stores', 'Apple and Google may collect information when you download the game, under their own privacy policies.'),
   ('Keeping and deleting data', 'Progress stays on your device. Reset progress in Settings clears it, and deleting the game removes it from the device.'),
   ('Changes', 'If this policy changes, the new version will be published with a new date.'),
-  ('Contact', 'For privacy questions, write to us at $supportUrl'),
+  ('Contact', 'For privacy questions, write to the developer email shown on the store page of the game.'),
 ];
 
 const terms = [
@@ -24,5 +22,5 @@ const terms = [
   ('No warranty', 'The game is provided as it is. We work to keep it running well but cannot promise it will always be free of faults, as far as the law allows.'),
   ('Saved progress', 'Progress lives only on your device. We cannot restore it if the game is deleted or the device is lost.'),
   ('Changes', 'These terms may be updated with a new version of the game. The date above shows the current version.'),
-  ('Contact', supportUrl),
+  ('Contact', 'Write to the developer email shown on the store page of the game.'),
 ];

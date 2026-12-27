@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:quillby/game/play_screen.dart';
@@ -38,5 +40,21 @@ void main() {
     await tester.pump();
     expect(find.text('Level 2'), findsOneWidget);
     expect(find.text('Too hot!'), findsNothing);
+  });
+
+  testWidgets('a screen reader can pull a pin', (tester) async {
+    final handle = tester.ensureSemantics();
+    await tester.pumpWidget(MaterialApp(home: PlayScreen(index: 0, onWon: (_) {})));
+    await run(tester, 1);
+    tester.semantics.tap(find.semantics.byLabel('Pull pin 1'));
+    await run(tester, 5);
+    expect(find.text('Acorns saved!'), findsOneWidget);
+    handle.dispose();
+  });
+
+  test('the app carries no personal or web links', () {
+    for (final f in Directory('lib').listSync(recursive: true).whereType<File>()) {
+      expect(f.readAsStringSync().toLowerCase(), isNot(anyOf(contains('github'), contains('sameer'), contains('http'))), reason: f.path);
+    }
   });
 }

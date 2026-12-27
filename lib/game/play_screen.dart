@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
-import 'package:flutter/services.dart';
 
+import '../sound.dart';
 import 'levels.dart';
 import 'painter.dart';
 import 'sim.dart';
 
 class PlayScreen extends StatefulWidget {
-  const PlayScreen({super.key, required this.index, required this.onWon});
+  const PlayScreen({super.key, required this.index, required this.onWon, this.sound});
+  final Sound? sound;
   final int index;
   final void Function(int index, int acorns) onWon;
 
@@ -22,7 +23,7 @@ class _PlayScreenState extends State<PlayScreen> with SingleTickerProviderStateM
   final _frame = ValueNotifier(0);
   Duration _last = Duration.zero;
   double _time = 0;
-  int _shown = 0;
+  int _shown = 0, _stones = 0, _moss = 0;
   Outcome _outcome = Outcome.playing;
 
   @override
@@ -44,13 +45,21 @@ class _PlayScreenState extends State<PlayScreen> with SingleTickerProviderStateM
     _time += dt;
     _sim.advance(dt);
     _frame.value++;
+    int count(Kind k) => _sim.grains.where((g) => g.kind == k).length;
+    final stones = count(Kind.stone), moss = count(Kind.moss);
+    if (_sim.collected > _shown) widget.sound?.play('acorn');
+    if (stones > _stones) widget.sound?.play('hiss');
+    if (moss > _moss) widget.sound?.play('grow');
+    _stones = stones;
+    _moss = moss;
     if (_sim.collected != _shown || _sim.outcome != _outcome) {
       setState(() {
         _shown = _sim.collected;
         if (_sim.outcome != _outcome) {
           _outcome = _sim.outcome;
           if (_outcome == Outcome.won) widget.onWon(_index, _shown);
-          _outcome == Outcome.won ? HapticFeedback.mediumImpact() : HapticFeedback.heavyImpact();
+          widget.sound?.play(_outcome == Outcome.won ? 'win' : 'lose');
+          widget.sound?.buzz(strong: true);
         }
       });
     }
@@ -59,13 +68,14 @@ class _PlayScreenState extends State<PlayScreen> with SingleTickerProviderStateM
   void _load(int index) => setState(() {
     _index = index;
     _sim = Sim(levels[index]);
-    _shown = 0;
+    _shown = _stones = _moss = 0;
     _outcome = Outcome.playing;
   });
 
   void _pull(int i) {
     if (_sim.pins[i].pulled || _sim.outcome != Outcome.playing) return;
-    HapticFeedback.selectionClick();
+    widget.sound?.play('pull');
+    widget.sound?.buzz();
     _sim.pull(i);
   }
 

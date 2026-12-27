@@ -52,6 +52,43 @@ Level board(Random r) {
   return Level(walls: walls, pins: pins, piles: piles, hero: Point(heroX, 116), beetles: beetles, goal: max(10, acorns ~/ 2), solution: const []);
 }
 
+Body copy(Body b) => Body(b.x, b.y, b.r, b.kind)
+  ..px = b.px
+  ..py = b.py;
+
+/// Continues from a played board, so orders that start alike are simulated once.
+Sim fork(Sim s) {
+  final n = Sim(s.level)..collected = s.collected;
+  n.outcome = s.outcome;
+  n.grains
+    ..clear()
+    ..addAll(s.grains.map(copy));
+  n.beetles
+    ..clear()
+    ..addAll(s.beetles.map(copy));
+  n.hero
+    ..x = s.hero.x
+    ..y = s.hero.y
+    ..px = s.hero.px
+    ..py = s.hero.py;
+  for (final (i, p) in s.pins.indexed) {
+    n.pins[i]
+      ..pulled = p.pulled
+      ..out = p.out;
+  }
+  return n;
+}
+
+/// Runs until the board is decided, has come to rest, or [t] seconds have passed.
+void rest(Sim s, double t) {
+  var quiet = 0;
+  for (var i = 0; i < t / Sim.dt && s.outcome == Outcome.playing && quiet < 30; i++) {
+    s.step();
+    final still = [...s.grains, ...s.beetles].every((b) => (b.x - b.px).abs() < .03 && (b.y - b.py).abs() < .03);
+    quiet = still && s.pins.every((p) => !p.pulled || p.gone) ? quiet + 1 : 0;
+  }
+}
+
 Sim play(Level l, List<int> order, double gap) {
   final s = Sim(l);
   void wait(double t) {
@@ -70,6 +107,8 @@ Sim play(Level l, List<int> order, double gap) {
 }
 
 void main(List<String> args) {
+  final why = <String, int>{};
+  void no(String r) => why[r] = (why[r] ?? 0) + 1;
   final clock = Stopwatch()..start(), limit = int.parse(args[1]);
   for (var seed = int.parse(args[0]); clock.elapsed.inSeconds < limit; seed++) {
     final l = board(Random(seed));
@@ -79,28 +118,37 @@ void main(List<String> args) {
     final wins = <List<int>>[];
     var lost = 0;
     List<int>? trap;
-    void walk(List<int> order) {
-      if (order.isNotEmpty) {
-        final o = play(l, order, 3).outcome;
-        if (o == Outcome.won) return wins.add(order);
-        if (o != Outcome.playing) {
-          lost++;
-          if (trap == null || order.length < trap!.length) trap = order;
-          return;
-        }
-      }
+    void walk(Sim from, List<int> order) {
       for (var p = 0; p < l.pins.length; p++) {
-        if (!order.contains(p)) walk([...order, p]);
+        if (order.contains(p)) continue;
+        final s = fork(from)..pull(p), o = [...order, p];
+        rest(s, 5);
+        if (s.outcome == Outcome.won) {
+          wins.add(o);
+        } else if (s.outcome != Outcome.playing || o.length == l.pins.length) {
+          lost++;
+          if (trap == null || o.length < trap!.length) trap = o;
+        } else {
+          walk(s, o);
+        }
       }
     }
 
-    walk([]);
-    if (wins.isEmpty || trap == null || lost < wins.length * 3) continue;
+    final start = Sim(l);
+    rest(start, 3);
+    if (start.outcome != Outcome.playing) {
+      no('starts broken');
+      continue;
+    }
+    walk(start, []);
+    if (wins.isEmpty) { no('unwinnable'); continue; }
+    if (trap == null || lost < wins.length * 2) { no('too easy'); continue; }
     wins.sort((a, b) => a.length - b.length);
     // Every win must be the same length and hold up at other tapping speeds.
     final best = wins.where((o) => gaps.every((g) => play(l, o, g).outcome == Outcome.won)).firstOrNull;
-    if (best == null || best.length < 2 || wins.first.length < best.length) continue;
-    if (!gaps.every((g) => play(l, trap!, g).outcome != Outcome.won)) continue;
+    if (best == null || best.length < 2 || wins.first.length < best.length) { no('fragile or short'); continue; }
+    if (!gaps.every((g) => play(l, trap!, g).outcome != Outcome.won)) { no('weak trap'); continue; }
+    no('kept');
     print('$seed pins=${l.pins.length} win=$best trap=$trap wins=${wins.length} lost=$lost beetle=${l.beetles.length} ${l.piles.map((p) => p.kind.name[0]).join()} goal=${l.goal}');
-  }
+  }  print('# $why');
 }

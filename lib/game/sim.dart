@@ -84,6 +84,11 @@ class Sim {
   int collected = 0;
   double _quiet = 0, _carry = 0;
 
+  /// The walls and pins of the current step, so they are built once and not once per grain.
+  List<(Seg, double)> _solids = const [];
+  final _grid = List.generate(_cols * _rows, (_) => <Body>[]);
+  static const _cell = 7.2, _cols = 18, _rows = 24;
+
   void pull(int i) {
     if (outcome == Outcome.playing) pins[i].pulled = true;
   }
@@ -103,6 +108,7 @@ class Sim {
       if (p.pulled && !p.gone) p.out += 160 * dt;
     }
     final all = [...grains, ...beetles, hero];
+    _solids = solids.toList();
     for (final b in all) {
       _move(b);
     }
@@ -149,7 +155,10 @@ class Sim {
 
   void _solid(Body b) {
     if (b.kind == Kind.moss) return;
-    for (final (s, t) in solids) {
+    for (final (s, t) in _solids) {
+      final reach = b.r + t;
+      if (b.x < min(s.x1, s.x2) - reach || b.x > max(s.x1, s.x2) + reach) continue;
+      if (b.y < min(s.y1, s.y2) - reach || b.y > max(s.y1, s.y2) + reach) continue;
       final dx = s.x2 - s.x1, dy = s.y2 - s.y1;
       final k = (((b.x - s.x1) * dx + (b.y - s.y1) * dy) / (dx * dx + dy * dy)).clamp(0.0, 1.0);
       final nx = b.x - s.x1 - dx * k, ny = b.y - s.y1 - dy * k;
@@ -162,17 +171,19 @@ class Sim {
   }
 
   void _contacts() {
-    const cell = 7.2;
-    final grid = <int, List<Body>>{};
-    int key(int cx, int cy) => cx * 1000 + cy;
+    int col(double x) => (x / _cell).floor().clamp(-1, _cols - 2) + 1;
+    int row(double y) => (y / _cell).floor().clamp(-1, _rows - 2) + 1;
+    for (final c in _grid) {
+      c.clear();
+    }
     for (final g in grains) {
-      if (!g.dead) (grid[key((g.x / cell).floor(), (g.y / cell).floor())] ??= []).add(g);
+      if (!g.dead) _grid[col(g.x) * _rows + row(g.y)].add(g);
     }
     for (final a in grains) {
-      final cx = (a.x / cell).floor(), cy = (a.y / cell).floor();
-      for (var i = -1; i <= 1; i++) {
-        for (var j = -1; j <= 1; j++) {
-          for (final b in grid[key(cx + i, cy + j)] ?? const <Body>[]) {
+      final cx = col(a.x), cy = row(a.y);
+      for (var i = max(0, cx - 1); i <= min(_cols - 1, cx + 1); i++) {
+        for (var j = max(0, cy - 1); j <= min(_rows - 1, cy + 1); j++) {
+          for (final b in _grid[i * _rows + j]) {
             if (identical(a, b) || a.dead || b.dead) continue;
             if (_touch(a, b, .25)) _react(a, b);
           }
@@ -236,7 +247,7 @@ class Sim {
   bool _sees(Body b) {
     if ((b.y - hero.y).abs() > 6) return false;
     double side(Seg s, double x, double y) => (s.x2 - s.x1) * (y - s.y1) - (s.y2 - s.y1) * (x - s.x1);
-    for (final (s, _) in solids) {
+    for (final (s, _) in _solids) {
       final sight = Seg(b.x, b.y, hero.x, hero.y);
       if (side(s, b.x, b.y) * side(s, hero.x, hero.y) < 0 &&
           side(sight, s.x1, s.y1) * side(sight, s.x2, s.y2) < 0) {

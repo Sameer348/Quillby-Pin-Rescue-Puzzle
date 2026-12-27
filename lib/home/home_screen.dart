@@ -7,11 +7,14 @@ import '../game/painter.dart';
 import '../game/play_screen.dart';
 import '../game/sim.dart';
 import '../save.dart';
+import '../sound.dart';
 import 'repairs.dart';
+import 'settings_screen.dart';
 
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key, required this.save});
+  const HomeScreen({super.key, required this.save, this.sound});
   final Save save;
+  final Sound? sound;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -38,7 +41,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
 
   void _play(int index) => Navigator.push(
     context,
-    MaterialPageRoute<void>(builder: (_) => PlayScreen(index: index, onWon: widget.save.win)),
+    MaterialPageRoute<void>(builder: (_) => PlayScreen(index: index, onWon: widget.save.win, sound: widget.sound)),
   );
 
   @override
@@ -63,9 +66,18 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                 padding: const EdgeInsets.all(16),
                 child: Column(
                   children: [
-                    Align(
-                      alignment: Alignment.topRight,
-                      child: _card(Text('${save.acorns} acorns', style: text.titleMedium?.copyWith(color: _ink))),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        IconButton.filled(
+                          tooltip: 'Settings',
+                          style: IconButton.styleFrom(backgroundColor: const Color(0xFFFFF0D2), foregroundColor: _ink, minimumSize: const Size(48, 48)),
+                          onPressed: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => SettingsScreen(save: save))),
+                          icon: const Icon(Icons.settings_rounded),
+                        ),
+                        const SizedBox(width: 12),
+                        Flexible(child: _card(Text('${save.acorns} acorns', style: text.titleMedium?.copyWith(color: _ink)))),
+                      ],
                     ),
                     const Spacer(),
                     _card(
@@ -81,7 +93,12 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                             const SizedBox(height: 10),
                             OutlinedButton(
                               style: OutlinedButton.styleFrom(foregroundColor: _ink, minimumSize: const Size(220, 48)),
-                              onPressed: save.canRepair ? save.repair : null,
+                              onPressed: save.canRepair
+                                  ? () {
+                                      save.repair();
+                                      widget.sound?.play('repair');
+                                    }
+                                  : null,
                               child: Text('${next.name}: ${next.cost} acorns'),
                             ),
                           ],

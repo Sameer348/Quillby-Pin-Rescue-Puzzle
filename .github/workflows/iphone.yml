@@ -1,0 +1,15 @@
+# An unsigned release app for a real iPhone. tool/iphone.sh signs it on the developer's own Mac and installs it.
+name: iphone
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: git clone -q --depth 1 -b 3.47.0 https://github.com/flutter/flutter ~/flutter && echo ~/flutter/bin >> $GITHUB_PATH
+      - run: flutter build ios --release --no-codesign && ditto -c -k --keepParent build/ios/iphoneos/Runner.app app.zip
+      - uses: actions/upload-artifact@v4
+        with: {name: iphone, path: app.zip, compression-level: 0}

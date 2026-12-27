@@ -6,6 +6,76 @@ import 'package:quillby/game/sim.dart';
 
 const gaps = [2.5, 3.1, 3.7, 4.3];
 
+/// Seeds from a million up are moss chutes; from two million up, beetle dens.
+Level boardFor(int seed) {
+  final r = Random(seed);
+  return seed >= 2000000 ? den(r) : seed >= 1000000 ? chute(r) : board(r);
+}
+
+/// Embers and acorns share a pin; watered seeds must plug the chute between them first.
+Level chute(Random r) {
+  final flip = r.nextBool(), y = 46.0 + r.nextInt(4) * 3, wide = 13.0 + r.nextInt(3) * 1.5;
+  final right = 84.0 + r.nextInt(3) * 2, heroX = 60.0 + r.nextInt(4) * 4, extra = r.nextInt(3);
+  double fx(double x) => flip ? 100 - x : x;
+  Seg seg(double a, double b, double c, double d) => Seg(fx(a), b, fx(c), d);
+  Pile pile(Kind k, double x, double y, int cols, int rows) => Pile(k, flip ? 100 - x - (cols - 1) * 3.1 - .7 : x, y, cols, rows);
+  final mid = 12 + wide, cols = ((mid - 12 - 5) / 3.1).floor(), ember = ((44 - mid - 5) / 3.1).floor();
+  final deep = 2 + r.nextInt(2);
+  return Level(
+    walls: [
+      seg(12, 10, 12, 78), seg(mid, 10, mid, y + 10), seg(12, 78, 44, 96), seg(44, 10, 44, 83), seg(44, 92, 44, 114),
+      seg(right, 10, right, 114), seg(44, 114, heroX, 124), seg(heroX, 124, right, 114),
+    ],
+    pins: [
+      seg(mid - 1, y, 8, y),
+      seg(mid + 1, y, right + 4, y),
+      if (extra > 0) seg(45, y + 24, right + 4, y + 24),
+    ],
+    piles: [
+      pile(Kind.water, 15.5, y - 22, cols, 6),
+      pile(Kind.ember, mid + 3.5, y - 3 - deep * 3.1, ember, deep),
+      pile(Kind.seed, 32, 80, 3, 2),
+      pile(Kind.acorn, 49, y - 17, ((right - 44 - 9) / 3.1).floor(), 4),
+      if (extra == 1) pile(Kind.ember, 50, y + 19, 5, 1),
+      if (extra == 2) pile(Kind.water, 50, y + 12, 7, 3),
+    ],
+    hero: Point(fx(heroX), 116),
+    goal: 20,
+    solution: const [],
+  );
+}
+
+/// A beetle waits behind a gate on a slope, under a stack of three or four pins.
+Level den(Random r) {
+  final flip = r.nextBool(), mid = 40.0 + r.nextInt(4) * 3, right = 84.0 + r.nextInt(3) * 2, low = 22.0 + r.nextInt(3) * 3;
+  double fx(double x) => flip ? 100 - x : x;
+  Seg seg(double a, double b, double c, double d) => Seg(fx(a), b, fx(c), d);
+  Pile pile(Kind k, double x, double y, int cols, int rows) => Pile(k, flip ? 100 - x - (cols - 1) * 3.1 - .7 : x, y, cols, rows);
+  double floorAt(double x) => 125 - (x - low) * .25;
+  final kinds = [Kind.ember, Kind.water, Kind.acorn, if (r.nextBool()) const [Kind.ember, Kind.water, Kind.acorn][r.nextInt(3)]]..shuffle(r);
+  final step = 72 / kinds.length, cols = ((right - mid - 8) / 3.1).floor();
+  final pins = <Seg>[], piles = <Pile>[];
+  for (final (i, k) in kinds.indexed) {
+    final y = 12 + step * (i + 1), rows = k == Kind.ember ? 1 : 3;
+    pins.add(seg(mid + 1, y, right + 4, y));
+    final n = k == Kind.ember ? min(cols, 5 + r.nextInt(4)) : cols;
+    piles.add(pile(k, k == Kind.ember ? right - 6 - n * 3.1 : mid + 4, y - 3 - rows * 3.1, n, rows));
+  }
+  pins.add(seg(mid, floorAt(mid) - 3, mid, 82));
+  return Level(
+    walls: [
+      seg(8, 10, 8, 119), seg(8, 119, low, 125), seg(low, 125, right, floorAt(right)), seg(right, 10, right, floorAt(right)),
+      seg(8, 88, mid, 88), seg(mid, 10, mid, 88),
+    ],
+    pins: pins,
+    piles: piles,
+    hero: Point(fx(low), 115),
+    beetles: [Point(fx(right - 11), floorAt(right - 11) - 7)],
+    goal: 12,
+    solution: const [],
+  );
+}
+
 Level board(Random r) {
   final w = 40.0 + r.nextInt(5) * 7, left = (100 - w) / 2, right = left + w;
   final rows = 2 + r.nextInt(2), beetle = r.nextInt(3) == 0;
@@ -106,12 +176,30 @@ Sim play(Level l, List<int> order, double gap) {
   return s;
 }
 
+/// Prints a found board as Dart: find dump <seed> <win digits> <trap digits>
+void dump(int seed, String win, String trap) {
+  final l = boardFor(seed);
+  String n(double v) => v.toStringAsFixed(1).replaceFirst(RegExp(r'\.0$'), '');
+  String segs(List<Seg> v) => v.map((s) => 'Seg(${n(s.x1)}, ${n(s.y1)}, ${n(s.x2)}, ${n(s.y2)})').join(', ');
+  String point(Point<double> p) => 'Point(${n(p.x)}, ${n(p.y)})';
+  print('''  Level(
+    walls: [${segs(l.walls)}],
+    pins: [${segs(l.pins)}],
+    piles: [${l.piles.map((p) => 'Pile(${p.kind}, ${n(p.x)}, ${n(p.y)}, ${p.cols}, ${p.rows})').join(', ')}],
+    hero: ${point(l.hero)},${l.beetles.isEmpty ? '' : '\n    beetles: [${l.beetles.map(point).join(', ')}],'}
+    goal: ${min(l.goal, 30)},
+    solution: ${win.split('')},
+    trap: ${trap.split('')},
+  ),''');
+}
+
 void main(List<String> args) {
+  if (args.first == 'dump') return dump(int.parse(args[1]), args[2], args[3]);
   final why = <String, int>{};
   void no(String r) => why[r] = (why[r] ?? 0) + 1;
   final clock = Stopwatch()..start(), limit = int.parse(args[1]);
   for (var seed = int.parse(args[0]); clock.elapsed.inSeconds < limit; seed++) {
-    final l = board(Random(seed));
+    final l = boardFor(seed);
     final kinds = l.piles.map((p) => p.kind).toSet();
     if (!kinds.contains(Kind.acorn) || !kinds.contains(Kind.ember)) continue;
     if (l.pins.any((p) => p.x2 > 92 || p.x2 < 8)) continue;
@@ -142,7 +230,8 @@ void main(List<String> args) {
     }
     walk(start, []);
     if (wins.isEmpty) { no('unwinnable'); continue; }
-    if (trap == null || lost < wins.length * 2) { no('too easy'); continue; }
+    final mossy = l.piles.any((p) => p.kind == Kind.seed);
+    if (trap == null || (mossy ? wins.any((o) => !o.contains(0)) : lost < wins.length * 2)) { no('too easy'); continue; }
     wins.sort((a, b) => a.length - b.length);
     // Every win must be the same length and hold up at other tapping speeds.
     final best = wins.where((o) => gaps.every((g) => play(l, o, g).outcome == Outcome.won)).firstOrNull;

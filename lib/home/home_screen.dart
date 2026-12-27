@@ -132,23 +132,24 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
   );
 }
 
-/// The hollow tree at dusk, in a 100 x 200 space that covers the screen.
+/// The hollow tree at dusk. The tree is 100 x 160; [foot] pixels of grass stay free below for the buttons.
 class TreePainter extends CustomPainter {
-  TreePainter(this.done, this.clock) : super(repaint: clock);
+  TreePainter(this.done, this.clock, {this.foot = 190}) : super(repaint: clock);
   final int done;
   final Animation<double> clock;
+  final double foot;
 
   @override
   void paint(Canvas c, Size size) {
-    final t = clock.value, k = max(size.width / 100, size.height / 200);
-    c.translate(size.width / 2, size.height / 2);
+    final t = clock.value, k = min(size.width / 96, (size.height - foot) / 160);
+    c.translate(size.width / 2, size.height - foot);
     c.scale(k);
-    c.translate(-50, -100);
+    c.translate(-50, -160);
     Paint fill(int v) => Paint()..color = Color(v);
     Paint line(int v, double w) => Paint()..color = Color(v)..style = PaintingStyle.stroke..strokeWidth = w..strokeCap = StrokeCap.round;
 
-    const sky = Rect.fromLTWH(-60, 0, 220, 200);
-    c.drawRect(sky, Paint()..shader = const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF233A5E), Color(0xFF7A5B86), Color(0xFFF0A070), Color(0xFFF7C98A)], stops: [0, .35, .62, .8]).createShader(sky));
+    const sky = Rect.fromLTRB(-60, -120, 160, 160);
+    c.drawRect(sky, Paint()..shader = const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF233A5E), Color(0xFF7A5B86), Color(0xFFF0A070), Color(0xFFF7C98A)], stops: [.35, .6, .8, .92]).createShader(sky));
     c.drawCircle(const Offset(18, 30), 7, fill(0xFFFFF1CC));
     void hill(double y, double amp, double phase, int color) {
       final p = Path()..moveTo(-60, 200);
@@ -274,8 +275,8 @@ class TreePainter extends CustomPainter {
       }
     }
     // Ground and door
-    final ground = Path()..moveTo(-60, 200)..lineTo(-60, 152)..quadraticBezierTo(50, 142, 160, 154)..lineTo(160, 200)..close();
-    c.drawPath(ground, Paint()..shader = const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF6A9A48), Color(0xFF274A30)]).createShader(const Rect.fromLTWH(-60, 142, 220, 58)));
+    final ground = Path()..moveTo(-60, 360)..lineTo(-60, 152)..quadraticBezierTo(50, 142, 160, 154)..lineTo(160, 360)..close();
+    c.drawPath(ground, Paint()..shader = const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF6A9A48), Color(0xFF274A30)]).createShader(const Rect.fromLTWH(-60, 142, 220, 70)));
     if (done > 1) {
       c.drawCircle(const Offset(72, 145), 7.5, fill(0xFF2E1914));
       c.drawCircle(const Offset(72, 145), 6.4, fill(0xFF3F8C8C));

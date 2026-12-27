@@ -70,7 +70,7 @@ void main() {
         await save(path, 1024, 500, (c) {
           c.save();
           c.translate(500, -190);
-          TreePainter(12, const AlwaysStoppedAnimation(1)).paint(c, const Size(524, 1000));
+          TreePainter(12, const AlwaysStoppedAnimation(1), foot: 180).paint(c, const Size(524, 1000));
           c.restore();
           const shade = Rect.fromLTWH(0, 0, 1024, 500);
           c.drawRect(shade, Paint()..shader = const LinearGradient(colors: [Color(0xFF26140F), Color(0xF026140F), Color(0x0026140F)], stops: [0, .42, .62]).createShader(shade));

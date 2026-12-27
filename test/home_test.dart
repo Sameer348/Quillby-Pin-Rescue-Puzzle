@@ -24,6 +24,17 @@ void main() {
     await tester.tap(find.textContaining('Patch the roof'));
     await settle();
     expect((save.repaired, save.acorns), (1, 3));
+    await tester.tap(find.byTooltip('Levels'));
+    await settle();
+    await tester.tap(find.text('4'));
+    await settle();
+    expect(find.text('Level 4'), findsNothing, reason: 'level 4 is still locked');
+    await tester.tap(find.text('2'));
+    await settle();
+    expect(find.text('Level 2'), findsOneWidget);
+    await tester.tap(find.byTooltip('Back').last);
+    await settle();
+    expect(find.text('Levels'), findsNothing, reason: 'back from a level leads home');
     await tester.tap(find.byTooltip('Settings'));
     await settle();
     await tester.tap(find.text('Privacy Policy'));

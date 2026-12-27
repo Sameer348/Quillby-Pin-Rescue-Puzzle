@@ -8,6 +8,7 @@ import '../game/play_screen.dart';
 import '../game/sim.dart';
 import '../save.dart';
 import '../sound.dart';
+import 'levels_screen.dart';
 import 'repairs.dart';
 import 'settings_screen.dart';
 
@@ -67,7 +68,6 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                 child: Column(
                   children: [
                     Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         IconButton.filled(
                           tooltip: 'Settings',
@@ -75,8 +75,15 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                           onPressed: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => SettingsScreen(save: save))),
                           icon: const Icon(Icons.settings_rounded),
                         ),
-                        const SizedBox(width: 12),
-                        Flexible(child: _card(Text('${save.acorns} acorns', style: text.titleMedium?.copyWith(color: _ink)))),
+                        const SizedBox(width: 8),
+                        IconButton.filled(
+                          tooltip: 'Levels',
+                          style: IconButton.styleFrom(backgroundColor: const Color(0xFFFFF0D2), foregroundColor: _ink, minimumSize: const Size(48, 48)),
+                          onPressed: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => LevelsScreen(solved: save.solved, onPick: _play))),
+                          icon: const Icon(Icons.grid_view_rounded),
+                        ),
+                        const Spacer(),
+                        Flexible(flex: 4, child: _card(Text('${save.acorns} acorns', style: text.titleMedium?.copyWith(color: _ink)))),
                       ],
                     ),
                     const Spacer(),
@@ -107,7 +114,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                     ),
                     const SizedBox(height: 12),
                     FilledButton(
-                      onPressed: () => _play(min(save.solved, levels.length - 1)),
+                      onPressed: () => _play(save.solved < levels.length ? save.solved : 0),
                       child: Text(save.solved < levels.length ? 'Play level ${save.solved + 1}' : 'Play again'),
                     ),
                   ],

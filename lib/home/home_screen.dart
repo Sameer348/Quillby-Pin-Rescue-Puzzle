@@ -82,8 +82,9 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                           onPressed: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => LevelsScreen(solved: save.solved, onPick: _play))),
                           icon: const Icon(Icons.grid_view_rounded),
                         ),
-                        const Spacer(),
-                        Flexible(flex: 4, child: _card(Text('${save.acorns} acorns', style: text.titleMedium?.copyWith(color: _ink)))),
+                        Expanded(
+                          child: Align(alignment: Alignment.centerRight, child: _card(Text('${save.acorns} acorns', style: text.titleMedium?.copyWith(color: _ink)))),
+                        ),
                       ],
                     ),
                     const Spacer(),

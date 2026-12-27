@@ -269,7 +269,7 @@ class TreePainter extends CustomPainter {
     if (done > 11) {
       c.drawPath(Path()..moveTo(27, 95)..quadraticBezierTo(50, 101, 73, 95), line(0xFFFFF0D2, .5));
       for (var i = 0; i < 8; i++) {
-        final x = 30.0 + i * 5.7, y = 95 + 3 * (1 - pow((x - 50) / 23, 2));
+        final x = 30.0 + i * 5.7, d = (x - 50) / 23, y = 95 + 3 * (1 - d * d);
         c.drawPath(Path()..moveTo(x - 1.8, y)..lineTo(x + 1.8, y)..lineTo(x, y + 4)..close(), fill(const [0xFFC65B3A, 0xFFE8B64C, 0xFF3F8C8C][i % 3]));
       }
     }

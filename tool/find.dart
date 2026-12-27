@@ -176,7 +176,7 @@ Sim play(Level l, List<int> order, double gap) {
   return s;
 }
 
-/// Prints a found board as Dart: find dump <seed> <win digits> <trap digits>
+/// Prints a found board as Dart: `find dump SEED WIN TRAP`, pins as digits
 void dump(int seed, String win, String trap) {
   final l = boardFor(seed);
   String n(double v) => v.toStringAsFixed(1).replaceFirst(RegExp(r'\.0$'), '');
